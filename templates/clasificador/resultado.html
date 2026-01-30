@@ -1,0 +1,85 @@
+{% extends 'clasificador/base.html' %}
+ 
+{% block title %}Resultado - {{ clasificacion.categoria_predicha }}{% endblock %}
+ 
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- Resultado principal -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <!-- Imagen clasificada -->
+                    <div class="col-md-5 text-center mb-3 mb-md-0">
+                        <img src="{{ clasificacion.imagen.url }}" 
+                             class="img-fluid rounded shadow" 
+                             style="max-height: 350px;"
+                             alt="Imagen clasificada">
+                    </div>
+                    
+                    <!-- Resultado -->
+                    <div class="col-md-7">
+                        <div class="text-center text-md-start">
+                            <h6 class="text-muted mb-2">La IA detectó:</h6>
+                            <h1 class="display-4 fw-bold text-danger text-capitalize">
+                                {{ clasificacion.categoria_predicha }}
+                            </h1>
+                            
+                            <!-- Indicador de confianza -->
+                            <div class="my-4">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Confianza</span>
+                                    <span class="fw-bold">
+                                        {{ confianza_porcentaje|floatformat:1 }}%
+                                    </span>
+                                </div>
+                                <div class="progress" style="height: 25px;">
+                                    <div class="progress-bar bg-success" 
+                                         style="width: {{ confianza_porcentaje }}%">
+                                    </div>
+                                </div>
+                            </div>
+ 
+                            <!-- Fecha -->
+                            <p class="text-muted">
+                                <i class="bi bi-calendar"></i> 
+                                {{ clasificacion.fecha|date:"d/m/Y H:i" }}
+                            </p>
+ 
+                            <!-- Botón nueva clasificación -->
+                            <a href="{% url 'index' %}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> Nueva clasificación
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+ 
+        <!-- Gráfica de probabilidades -->
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-bar-chart"></i> Todas las probabilidades
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for prob in probabilidades %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-capitalize">{{ prob.nombre }}</span>
+                        <span>{{ prob.valor|floatformat:1 }}%</span>
+                    </div>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar 
+                            {% if forloop.first %}bg-danger{% else %}bg-secondary{% endif %}" 
+                             style="width: {{ prob.valor }}%">
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

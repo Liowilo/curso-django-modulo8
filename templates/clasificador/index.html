@@ -1,0 +1,133 @@
+{% extends 'clasificador/base.html' %}
+ 
+{% block title %}Inicio - Clasificador de Comida Mexicana{% endblock %}
+ 
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Header -->
+        <div class="text-center mb-4">
+            <h1 class="display-5 fw-bold text-danger">
+                <i class="bi bi-camera"></i> Clasificador de Comida Mexicana
+            </h1>
+            <p class="lead text-muted">
+                Sube una foto y la IA identificará si es un taco, quesadilla, 
+                torta, pozole o enchilada.
+            </p>
+        </div>
+ 
+        <!-- Formulario de subida -->
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="POST" enctype="multipart/form-data" id="formSubida">
+                    {% csrf_token %}
+                    
+                    <!-- Zona de arrastrar y soltar -->
+                    <div class="upload-zone text-center p-5 border border-2 border-dashed 
+                                rounded-3 mb-3" id="dropZone">
+                        <i class="bi bi-cloud-arrow-up display-1 text-muted"></i>
+                        <p class="mt-3 mb-2">Arrastra una imagen aquí o</p>
+                        <label class="btn btn-outline-primary">
+                            <i class="bi bi-folder2-open"></i> Seleccionar archivo
+                            <input type="file" name="imagen" id="inputImagen" 
+                                   accept="image/jpeg,image/png" class="d-none" required>
+                        </label>
+                        <p class="small text-muted mt-2">JPG o PNG, máximo 5MB</p>
+                    </div>
+ 
+                    <!-- Preview de imagen -->
+                    <div id="previewContainer" class="text-center mb-3 d-none">
+                        <img id="previewImg" class="img-fluid rounded" 
+                             style="max-height: 300px;">
+                        <p id="fileName" class="text-muted mt-2"></p>
+                    </div>
+ 
+                    <!-- Botón de envío -->
+                    <button type="submit" class="btn btn-primary btn-lg w-100" 
+                            id="btnClasificar" disabled>
+                        <i class="bi bi-magic"></i> Clasificar Imagen
+                    </button>
+                </form>
+            </div>
+        </div>
+ 
+        <!-- Categorías que detectamos -->
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-list-check"></i> Categorías</h5>
+                <div class="row text-center g-3">
+                    <div class="col"><span class="badge bg-danger p-2">🌮 Tacos</span></div>
+                    <div class="col"><span class="badge bg-warning p-2">🧀 Quesadillas</span></div>
+                    <div class="col"><span class="badge bg-success p-2">🥪 Tortas</span></div>
+                    <div class="col"><span class="badge bg-info p-2">🍲 Pozole</span></div>
+                    <div class="col"><span class="badge bg-primary p-2">🫔 Enchiladas</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+ 
+{% block extra_css %}
+<style>
+    .upload-zone {
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-color: #dee2e6 !important;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+        border-color: var(--color-primario) !important;
+        background-color: rgba(230, 57, 70, 0.05);
+    }
+    .border-dashed { border-style: dashed !important; }
+</style>
+{% endblock %}
+ 
+{% block extra_js %}
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const inputImagen = document.getElementById('inputImagen');
+    const previewContainer = document.getElementById('previewContainer');
+    const previewImg = document.getElementById('previewImg');
+    const fileName = document.getElementById('fileName');
+    const btnClasificar = document.getElementById('btnClasificar');
+ 
+    // Mostrar preview al seleccionar archivo
+    inputImagen.addEventListener('change', function(e) {
+        mostrarPreview(this.files[0]);
+    });
+ 
+    // Drag and drop
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+    });
+ 
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('dragover');
+    });
+ 
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) {
+            inputImagen.files = e.dataTransfer.files;
+            mostrarPreview(file);
+        }
+    });
+ 
+    function mostrarPreview(file) {
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImg.src = e.target.result;
+                previewContainer.classList.remove('d-none');
+                fileName.textContent = file.name;
+                btnClasificar.disabled = false;
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+</script>
+{% endblock %}
